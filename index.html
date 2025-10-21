@@ -1,10 +1,820 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>Demo</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九州古今 - 中小学中国地理历史助教</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8e23;
+            --accent-color: #ff6b6b;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+            --card-bg: #fff;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* API Key 设置页面 */
+        .api-key-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .api-key-form {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .api-key-form h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background-color: #3a5a80;
+            transform: translateY(-2px);
+        }
+
+        .info-text {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-text a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .info-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* 主聊天界面 */
+        .chat-container {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .chat-header .api-key-info {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 12px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: #e9ecef;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin-top: 10px;
+            object-fit: contain;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background: #f8f9fa;
+            gap: 10px;
+        }
+
+        .input-area {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            resize: none;
+            transition: var(--transition);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+
+        .upload-btn {
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .upload-btn:hover {
+            background-color: #5a7d1c;
+            transform: translateY(-2px);
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .suggestion-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .suggestion-card {
+            background: var(--card-bg);
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .suggestion-card:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .chat-header h1 {
+                font-size: 20px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .chat-input {
+                flex-direction: column;
+            }
+            
+            .input-area {
+                flex-direction: column;
+            }
+            
+            .suggestion-card {
+                min-width: 100%;
+            }
+        }
+
+        /* 图片预览样式 */
+        .image-preview {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .image-preview-container {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .remove-image {
+            margin-left: 5px;
+            cursor: pointer;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .remove-image:hover {
+            color: #c82333;
+        }
+
+        /* 加载动画 */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #e9ecef;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1.0);
+            }
+        }
+
+        /* 错误消息样式 */
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .retry-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .retry-btn:hover {
+            background: #5a6268;
+        }
+    </style>
 </head>
 <body>
-<p>复制创空间，并把代码粘贴index.html文件里即可</p>
+    <!-- API Key 设置页面 -->
+    <div id="api-key-container" class="api-key-container">
+        <div class="api-key-form">
+            <h2>欢迎使用九州古今助教系统</h2>
+            <p style="text-align: center; margin-bottom: 20px;">请先输入您的 ModelScope API 密钥以继续</p>
+            
+            <div class="form-group">
+                <label for="api-key">API 密钥:</label>
+                <input type="password" id="api-key" placeholder="请输入您的 API 密钥" required>
+            </div>
+            
+            <button id="submit-api-key" class="btn">进入助教系统</button>
+            
+            <div class="info-text">
+                没有 API 密钥？<a href="https://www.modelscope.cn/my/myaccesstoken" target="_blank">点击这里获取访问令牌</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主聊天界面 -->
+    <div id="chat-container" class="chat-container">
+        <div class="chat-header">
+            <h1>九州古今</h1>
+            <div class="api-key-info" id="api-key-display">已登录</div>
+        </div>
+        
+        <div class="welcome-message">
+            我是你的AI探索助手，可以带你"云"游大美中国并且了解当地历史！你可以向我提问任何你感兴趣的地理和历史问题，比如："四川有什么好吃的？"、"为什么新疆白天那么长？"。你也可以上传图片和问题，比如：上传自己家乡的照片，并提问："为我讲解图中的地理特征和历史发展"。
+        </div>
+        
+        <div class="suggestion-cards">
+            <div class="suggestion-card" data-suggestion="四川有什么好吃的？">四川有什么好吃的？</div>
+            <div class="suggestion-card" data-suggestion="为什么新疆白天那么长？">为什么新疆白天那么长？</div>
+            <div class="suggestion-card" data-suggestion="北京故宫的历史故事">北京故宫的历史故事</div>
+            <div class="suggestion-card" data-suggestion="长江流域的地理特征">长江流域的地理特征</div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <!-- 消息将在这里动态添加 -->
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        
+        <div class="chat-input">
+            <div class="input-area">
+                <textarea id="text-input" class="text-input" placeholder="输入你的问题或描述..." rows="1"></textarea>
+                <input type="file" id="file-input" class="file-input" accept="image/*">
+                <button id="upload-btn" class="upload-btn">上传图片</button>
+            </div>
+            <button id="send-btn" class="send-btn">发送</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let apiKey = '';
+        let selectedImage = null;
+        
+        // DOM 元素获取
+        const apiKeyContainer = document.getElementById('api-key-container');
+        const chatContainer = document.getElementById('chat-container');
+        const apiKeyInput = document.getElementById('api-key');
+        const submitApiKeyBtn = document.getElementById('submit-api-key');
+        const chatMessages = document.getElementById('chat-messages');
+        const textInput = document.getElementById('text-input');
+        const fileInput = document.getElementById('file-input');
+        const uploadBtn = document.getElementById('upload-btn');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const apiKeyDisplay = document.getElementById('api-key-display');
+        
+        // 初始化事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            // API Key 提交
+            submitApiKeyBtn.addEventListener('click', function() {
+                const key = apiKeyInput.value.trim();
+                if (key) {
+                    apiKey = key;
+                    apiKeyContainer.style.display = 'none';
+                    chatContainer.style.display = 'flex';
+                    apiKeyDisplay.textContent = 'API 密钥已设置';
+                    
+                    // 发送欢迎消息
+                    addBotMessage("你好！我是你的AI探索助手，可以带你\"云\"游大美中国并且了解当地历史！你可以向我提问任何你感兴趣的地理和历史问题，比如：\"四川有什么好吃的？\"、\"为什么新疆白天那么长？\"。你也可以上传图片和问题，比如：上传自己家乡的照片，并提问：\"为我讲解图中的地理特征和历史发展\"。");
+                } else {
+                    alert('请输入有效的 API 密钥');
+                }
+            });
+            
+            // 上传图片按钮点击
+            uploadBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // 文件选择改变
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    selectedImage = e.target.files[0];
+                    showImagePreview(selectedImage);
+                }
+            });
+            
+            // 发送按钮点击
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // 输入框回车发送
+            textInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 自动调整文本框高度
+            textInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            // 建议卡片点击
+            document.querySelectorAll('.suggestion-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    textInput.value = this.getAttribute('data-suggestion');
+                    textInput.focus();
+                    textInput.style.height = 'auto';
+                    textInput.style.height = (textInput.scrollHeight) + 'px';
+                });
+            });
+        });
+        
+        // 显示图片预览
+        function showImagePreview(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imagePreview = document.createElement('div');
+                imagePreview.className = 'image-preview-container';
+                
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'image-preview';
+                img.title = '点击查看大图';
+                
+                const removeBtn = document.createElement('span');
+                removeBtn.className = 'remove-image';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', function() {
+                    selectedImage = null;
+                    imagePreview.remove();
+                });
+                
+                imagePreview.appendChild(img);
+                imagePreview.appendChild(removeBtn);
+                
+                // 移除之前的预览（如果有）
+                const existingPreview = document.querySelector('.image-preview-container');
+                if (existingPreview) {
+                    existingPreview.remove();
+                }
+                
+                // 添加到输入框下方
+                const inputArea = document.querySelector('.input-area');
+                inputArea.parentNode.insertBefore(imagePreview, inputArea.nextSibling);
+                
+                // 点击图片放大查看
+                img.addEventListener('click', function() {
+                    const modal = document.createElement('div');
+                    modal.style.position = 'fixed';
+                    modal.style.top = '0';
+                    modal.style.left = '0';
+                    modal.style.width = '100%';
+                    modal.style.height = '100%';
+                    modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
+                    modal.style.zIndex = '1000';
+                    modal.style.display = 'flex';
+                    modal.style.alignItems = 'center';
+                    modal.style.justifyContent = 'center';
+                    modal.style.padding = '20px';
+                    modal.style.cursor = 'pointer';
+                    
+                    const modalImg = document.createElement('img');
+                    modalImg.src = e.target.result;
+                    modalImg.style.maxWidth = '90%';
+                    modalImg.style.maxHeight = '90%';
+                    modalImg.style.objectFit = 'contain';
+                    modalImg.style.borderRadius = '8px';
+                    modalImg.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)';
+                    
+                    modal.appendChild(modalImg);
+                    document.body.appendChild(modal);
+                    
+                    modal.addEventListener('click', function() {
+                        document.body.removeChild(modal);
+                    });
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            const message = textInput.value.trim();
+            if (!message && !selectedImage) {
+                alert('请输入问题或上传图片');
+                return;
+            }
+            
+            // 显示用户消息
+            addUserMessage(message);
+            
+            // 清空输入框
+            textInput.value = '';
+            textInput.style.height = 'auto';
+            
+            // 显示加载状态
+            showTypingIndicator();
+            
+            // 调用AI模型
+            callAIModel(message, selectedImage)
+                .then(response => {
+                    hideTypingIndicator();
+                    addBotMessage(response);
+                    selectedImage = null;
+                    
+                    // 移除图片预览
+                    const preview = document.querySelector('.image-preview-container');
+                    if (preview) {
+                        preview.remove();
+                    }
+                })
+                .catch(error => {
+                    hideTypingIndicator();
+                    addErrorMessage(error.message || '发生错误，请重试');
+                });
+        }
+        
+        // 调用AI模型
+        async function callAIModel(text, imageFile) {
+            try {
+                let imageUrl = null;
+                
+                // 如果有图片，先上传图片
+                if (imageFile) {
+                    const formData = new FormData();
+                    formData.append('file', imageFile);
+                    
+                    // 这里需要实际的图片上传服务，由于限制，我们模拟一个URL
+                    // 在实际应用中，你需要上传图片到服务器并获取URL
+                    imageUrl = URL.createObjectURL(imageFile);
+                }
+                
+                // 准备请求数据
+                const requestData = {
+                    model: "Qwen/Qwen3-VL-30B-A3B-Instruct",
+                    messages: [{
+                        role: "user",
+                        content: []
+                    }],
+                    max_tokens: 2048,
+                    temperature: 0.7,
+                    enable_thinking: false
+                };
+                
+                // 添加文本内容
+                if (text) {
+                    requestData.messages[0].content.push({
+                        type: "text",
+                        text: text
+                    });
+                }
+                
+                // 添加图片内容
+                if (imageUrl) {
+                    requestData.messages[0].content.push({
+                        type: "image_url",
+                        image_url: {
+                            url: imageUrl
+                        }
+                    });
+                }
+                
+                // 发送请求
+                const response = await fetch("https://api-inference.modelscope.cn/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                // 返回AI回复
+                if (result.choices && result.choices.length > 0) {
+                    return result.choices[0].message.content || "我没有找到相关信息";
+                } else {
+                    return "我没有找到相关信息";
+                }
+                
+            } catch (error) {
+                throw new Error(`AI调用失败: ${error.message}`);
+            }
+        }
+        
+        // 添加用户消息
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.textContent = message;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // 添加机器人消息
+        function addBotMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = formatMessage(message);
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // 格式化消息（支持基本的HTML格式）
+        function formatMessage(text) {
+            // 将换行符转换为<br>
+            text = text.replace(/\n/g, '<br>');
+            
+            // 将**加粗**转换为<strong>
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 将*斜体*转换为<em>
+            text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            return text;
+        }
+        
+        // 添加错误消息
+        function addErrorMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'error-message';
+            messageDiv.innerHTML = `${message} <button class="retry-btn">重试</button>`;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+            
+            // 重试按钮点击事件
+            messageDiv.querySelector('.retry-btn').addEventListener('click', function() {
+                messageDiv.remove();
+                // 重新发送上一条消息（简化版，实际应用中需要保存上一条消息）
+                alert('请重新输入您的问题');
+            });
+        }
+        
+        // 显示打字指示器
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'flex';
+        }
+        
+        // 隐藏打字指示器
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+        
+        // 滚动到最底部
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
 </body>
 </html>
+
