@@ -34,35 +34,77 @@
             <h1>九州古今</h1>
             <div class="api-key-info" id="api-key-display">已登录</div>
         </div>
-        
-        <div class="welcome-message">
-            我是你的AI探索助手，可以带你"云"游大美中国并且了解当地历史！你可以向我提问任何你感兴趣的地理和历史问题，比如："四川有什么好吃的？"、"为什么新疆白天那么长？"。你也可以上传图片和问题，比如：上传自己家乡的照片，并提问："为我讲解图中的地理特征和历史发展"。
-        </div>
-        
-        <div class="suggestion-cards">
-            <div class="suggestion-card" data-suggestion="中国的地形分布特点是什么？">中国的地形分布特点是什么？</div>
-            <div class="suggestion-card" data-suggestion="中国的气候类型有哪些？">中国的气候类型有哪些？</div>
-            <div class="suggestion-card" data-suggestion="中国的四大文明古都有哪些？">中国的四大文明古都有哪些？</div>
-            <div class="suggestion-card" data-suggestion="长江与黄河的地理意义是什么？">长江与黄河的地理意义是什么？</div>
+
+        <!-- 新增：顶层主题导航 -->
+        <nav class="top-tabs" role="tablist" aria-label="主题导航">
+            <button class="nav-tab active" data-page="landscapes" aria-selected="true">⛰️ 山河壮阔</button>
+            <button class="nav-tab" data-page="stories" aria-selected="false">📜 古今逸闻</button>
+            <button class="nav-tab" data-page="figures" aria-selected="false">🧭 传奇人物</button>
+            <button class="nav-tab" data-page="today" aria-selected="false">🗓️ 历史上的今天</button>
+        </nav>
+
+        <!-- 面板：山河壮阔 -->
+        <section class="page-panel active" data-page="landscapes">
+            <div class="page-hero">
+                点燃对神州山河的兴趣：从地形、气候到风景名胜，用地图思维认识中国。
+            </div>
+            <div class="suggestion-cards">
+                <div class="suggestion-card" data-suggestion="请用适合中小学生的语言，讲解中国地形的“三级阶梯”，各阶梯代表地区、海拔与典型景观。">中国地形“三级阶梯”</div>
+                <div class="suggestion-card" data-suggestion="比较东部季风区与西北干旱区与青藏高寒区：气候、植被、河流的差异及成因。">三大自然区对比</div>
+                <div class="suggestion-card" data-suggestion="选择一个省，概述其地理位置、地形气候、代表性风景与特产，并给出易混淆知识点。">省域地理速览</div>
+                <div class="suggestion-card" data-suggestion="给我一份“看图说地理”训练：提供一张地形或气候图的观察要点与答题步骤。">看图说地理训练</div>
+            </div>
+        </section>
+
+        <!-- 面板：古今逸闻 -->
+        <section class="page-panel" data-page="stories">
+            <div class="page-hero">
+                古今逸闻与历史事件：用时间线+地图定位，讲清发生了什么、为什么、影响是什么。
+            </div>
+            <div class="suggestion-cards">
+                <div class="suggestion-card" data-suggestion="请用时间线方式讲述“郑和下西洋”，标出起点、航线方向、到达区域与历史影响，适合中小学生。">郑和下西洋（时间线）</div>
+                <div class="suggestion-card" data-suggestion="选择一个朝代更替事件，从“背景—过程—结果—地理因素”四步讲清楚，并配易错点提醒。">朝代更替四步讲解</div>
+                <div class="suggestion-card" data-suggestion="讲一个与地理环境密切相关的历史故事，比如“都城迁移与水系”的关系。">地理与历史的交汇</div>
+                <div class="suggestion-card" data-suggestion="给我3条中国历史小知识，用简短语言+坐标定位（城市/流域/省区）。">历史冷知识（定位版）</div>
+            </div>
+        </section>
+
+        <!-- 面板：传奇人物 -->
+        <section class="page-panel" data-page="figures">
+            <div class="page-hero">
+                认识历史人物：用“生平线索—关键事件—地理关联—影响评价”的四格卡片方式理解人物。
+            </div>
+            <div class="suggestion-cards">
+                <div class="suggestion-card" data-suggestion="用“四格卡片”介绍一位历史人物：生平线索、关键事件、与地理关联、影响与评价（适合中小学生）。">人物四格卡片</div>
+                <div class="suggestion-card" data-suggestion="比较两位历史人物的相同点与不同点，并说明与时代背景和地理环境的关系。">人物对比分析</div>
+                <div class="suggestion-card" data-suggestion="讲述一位与中国地理大发现、交通或工程相关的历史人物及其贡献。">人物与工程/交通</div>
+                <div class="suggestion-card" data-suggestion="给我一份人物小传模板，适合课堂速记与复习使用。">人物小传模板</div>
+            </div>
+        </section>
+
+        <!-- 面板：历史上的今天（组合型） -->
+        <section class="page-panel" data-page="today">
+            <div class="page-hero">
+                历史上的今天：组合“山河壮阔+古今逸闻+传奇人物”，快速了解今天与历史的连接。
+            </div>
+            <div class="today-actions">
+                <button id="generate-today-btn" class="btn primary">一键生成“历史上的今天”提示</button>
+                <small class="hint">将自动生成适龄提示词，你可直接发送或自行修改。</small>
+            </div>
+            <div class="suggestion-cards">
+                <div class="suggestion-card" data-suggestion="以今天日期为主题，组合说明：1）一处相关自然地理或景观；2）一件历史事件（时间线+地点）；3）一位相关人物（四格卡片）。要求语言简洁、适合中小学生。">示例：组合型讲解</div>
+            </div>
+        </section>
+
+        <!-- 聊天消息区 -->
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
         </div>
 
-        <!-- 添加省份选项卡 -->
-        <div class="province-tabs">
-            <h3>选择省份了解更多：</h3>
-            <div class="tabs">
-                <button class="tab" data-province="四川">四川</button>
-                <button class="tab" data-province="新疆">新疆</button>
-                <button class="tab" data-province="北京">北京</button>
-                <button class="tab" data-province="江苏">江苏</button>
-                <!-- 可继续添加其他省份 -->
-            </div>
-        </div>
-        
-        <div class="chat-messages" id="chat-messages">
-            <!-- 消息将在这里动态添加 -->
-        </div>
-        
-        <div class="typing-indicator" id="typing-indicator">
+        <!-- 输入区 -->
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
             <div class="dot"></div>
             <div class="dot"></div>
             <div class="dot"></div>
@@ -84,7 +126,12 @@
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 const province = this.getAttribute('data-province');
-                const suggestion = `请告诉我关于${province}的历史变迁和地理特征。`;
+                const suggestion = `请用适合中小学生的语言，按以下结构介绍${province}：
+- 地理位置与相邻省区
+- 地形与气候要点
+- 代表性资源/产业与城市
+- 重要历史事件与文化遗产
+- 常考知识点与易错点`;
                 document.getElementById('text-input').value = suggestion;
                 document.getElementById('text-input').focus();
             });

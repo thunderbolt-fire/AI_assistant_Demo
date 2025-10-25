@@ -249,6 +249,9 @@ body {
     font-size: 16px;
     resize: none;
     transition: var(--transition);
+    min-height: 44px;          /* 至少一行 */
+    max-height: 30vh;          /* 最多占视口高度的 30% */
+    overflow-y: hidden;        /* 未达上限时隐藏滚动条，由 JS 控制切换 */
 }
 
 .text-input:focus {
@@ -311,6 +314,84 @@ body {
     font-size: 18px;
     line-height: 1.8;
 }
+
+/* 顶部主题导航 */
+.top-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0 14px;
+    flex-wrap: wrap;
+}
+.nav-tab {
+    border: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.55);
+    color: #222;
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: transform .1s ease, background .2s ease, box-shadow .2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.nav-tab:hover { transform: translateY(-1px); }
+.nav-tab.active {
+    background: linear-gradient(135deg,#7bd6ff,#8bc3ff,#b39dff);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(123,214,255,0.35);
+}
+
+/* 面板容器 */
+.page-panel { display: none; }
+.page-panel.active { display: block; }
+
+/* 面板头部介绍 */
+.page-hero {
+    background: linear-gradient(135deg, rgba(123,214,255,0.18), rgba(179,157,255,0.18));
+    border: 1px solid rgba(123,214,255,0.35);
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    color: #234;
+}
+
+/* 建议卡片 */
+.suggestion-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.suggestion-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: box-shadow .2s ease, transform .1s ease;
+    line-height: 1.4;
+}
+.suggestion-card:hover {
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+
+/* 历史上的今天动作区 */
+.today-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 12px;
+}
+.today-actions .btn.primary {
+    background: linear-gradient(135deg,#ffb27b,#ffa77b);
+    color: #fff;
+    border: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255,167,123,0.35);
+}
+.today-actions .hint { color: #666; }
 
 .suggestion-cards {
     display: flex;

@@ -15,8 +15,21 @@ const sendBtn = document.getElementById('send-btn');
 const typingIndicator = document.getElementById('typing-indicator');
 const apiKeyDisplay = document.getElementById('api-key-display');
 
+// 自适应输入框高度（按内容自动增高，限制在视口高度的一部分）
+function autoResizeTextArea(el) {
+    const minPx = 44; // 约等于1行高度
+    const maxPx = Math.max(160, Math.floor(window.innerHeight * 0.3)); // 上限≈30vh
+    el.style.height = 'auto';
+    const newHeight = Math.min(el.scrollHeight, maxPx);
+    el.style.height = newHeight + 'px';
+    el.style.overflowY = el.scrollHeight > newHeight ? 'auto' : 'hidden';
+}
+
 // 初始化事件监听器
 document.addEventListener('DOMContentLoaded', function() {
+    // 确保初始不显示指示器
+
+
     // API Key 提交
     submitApiKeyBtn.addEventListener('click', function() {
         const key = apiKeyInput.value.trim();
@@ -26,18 +39,52 @@ document.addEventListener('DOMContentLoaded', function() {
             chatContainer.style.display = 'flex';
             apiKeyDisplay.textContent = 'API 密钥已设置';
             
-            // 发送欢迎消息
-            addBotMessage("你好！我是你的AI探索助手，可以带你\"云\"游大美中国并且了解当地历史！你可以向我提问任何你感兴趣的地理和历史问题，比如：\"四川有什么好吃的？\"、\"为什么新疆白天那么长？\"。你也可以上传图片和问题，比如：上传自己家乡的照片，并提问：\"为我讲解图中的地理特征和历史发展\"。");
+            // 发送欢迎消息（更新为《九州古今》的适龄介绍）
+            addBotMessage("欢迎来到《九州古今》！这是面向中小学的中国地理与历史助教系统。我可以用浅显易懂的语言，结合地图方位、时间线与关键词，帮助你梳理知识点与易错点。你可以直接提问，或上传照片进行“看图说地理/历史”。例如：1）用简单语言介绍中国地形的三级阶梯；2）为什么新疆白天看起来更长？与经度和时区有什么关系？3）成都有哪些代表性美食，它们与当地自然环境有什么联系？");
         } else {
             alert('请输入有效的 API 密钥');
         }
     });
-    
+
+    // 导航：页面切换
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchPage(tab.getAttribute('data-page')));
+    });
+
+    // 建议卡片：使用事件委托，简化绑定
+    chatContainer.addEventListener('click', function(e) {
+        const card = e.target.closest('.suggestion-card');
+        if (card) {
+            textInput.value = card.getAttribute('data-suggestion') || '';
+            textInput.focus();
+            autoResizeTextArea(textInput);
+        }
+    });
+
+    // 历史上的今天：一键生成提示
+    const genBtn = document.getElementById('generate-today-btn');
+    if (genBtn) {
+        genBtn.addEventListener('click', () => {
+            const today = new Date();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const dateStr = `${mm}-${dd}`;
+            const prompt = `请以“历史上的今天（${dateStr}）”为主题，面向中小学生，组合讲解以下三部分，每部分3条要点：
+1）山河壮阔：与今天相关的自然地理/景观（含定位与形成原因简述）
+2）古今逸闻：与今天相关的历史事件（时间线+地点+影响）
+3）传奇人物：与今天相关或纪念的历史人物（生平线索/关键事件/地理关联/影响）
+要求：语言简洁，条理清晰，可配合地图方位与时间线提示。`;
+            textInput.value = prompt;
+            textInput.focus();
+            autoResizeTextArea(textInput);
+        });
+    }
+
     // 上传图片按钮点击
     uploadBtn.addEventListener('click', function() {
         fileInput.click();
     });
-    
+
     // 文件选择改变
     fileInput.addEventListener('change', function(e) {
         if (e.target.files && e.target.files[0]) {
@@ -45,10 +92,10 @@ document.addEventListener('DOMContentLoaded', function() {
             showImagePreview(selectedImage);
         }
     });
-    
+
     // 发送按钮点击
     sendBtn.addEventListener('click', sendMessage);
-    
+
     // 输入框回车发送
     textInput.addEventListener('keypress', function(e) {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -56,23 +103,29 @@ document.addEventListener('DOMContentLoaded', function() {
             sendMessage();
         }
     });
-    
+
     // 自动调整文本框高度
     textInput.addEventListener('input', function() {
-        this.style.height = 'auto';
-        this.style.height = (this.scrollHeight) + 'px';
+        autoResizeTextArea(this);
     });
-    
-    // 建议卡片点击
-    document.querySelectorAll('.suggestion-card').forEach(card => {
-        card.addEventListener('click', function() {
-            textInput.value = this.getAttribute('data-suggestion');
-            textInput.focus();
-            textInput.style.height = 'auto';
-            textInput.style.height = (textInput.scrollHeight) + 'px';
-        });
-    });
+
+    // 初始计算一次
+    autoResizeTextArea(textInput);
+    // 窗口尺寸变化时重算上限
+    window.addEventListener('resize', () => autoResizeTextArea(textInput));
 });
+
+// 页面切换
+function switchPage(pageId) {
+    document.querySelectorAll('.nav-tab').forEach(t => {
+        const active = t.getAttribute('data-page') === pageId;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.page-panel').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-page') === pageId);
+    });
+}
 
 // 显示图片预览
 function showImagePreview(file) {
@@ -153,9 +206,9 @@ function sendMessage() {
     // 显示用户消息
     addUserMessage(message);
     
-    // 清空输入框
+    // 清空输入框并重置高度
     textInput.value = '';
-    textInput.style.height = 'auto';
+    autoResizeTextArea(textInput);
     
     // 显示加载状态
     showTypingIndicator();
