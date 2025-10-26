@@ -31,7 +31,7 @@
 /* 调整聊天消息的样式 */
 .message {
     max-width: 80%;
-    padding: 20px;
+    padding: 15px 15px 15px 20px;
     border-radius: 12px;
     position: relative;
     animation: fadeIn 0.3s ease;
