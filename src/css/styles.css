@@ -580,3 +580,32 @@ body {
 .retry-btn:hover {
     background: #5a6268;
 }
+
+/* 人物实例卡片样式 */
+.figure-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+.figure-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow .2s ease, transform .1s ease;
+}
+.figure-card:hover {
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+.figure-card img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+}
+.figure-body { padding: 10px 12px; }
+.figure-title { font-weight: 700; color: #234; }
+.figure-brief { font-size: 14px; color: #555; margin-top: 4px; }

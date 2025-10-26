@@ -28,7 +28,7 @@ function autoResizeTextArea(el) {
 // 初始化事件监听器
 document.addEventListener('DOMContentLoaded', function() {
     // 确保初始不显示指示器
-
+    hideTypingIndicator();
 
     // API Key 提交
     submitApiKeyBtn.addEventListener('click', function() {
@@ -51,13 +51,22 @@ document.addEventListener('DOMContentLoaded', function() {
         tab.addEventListener('click', () => switchPage(tab.getAttribute('data-page')));
     });
 
-    // 建议卡片：使用事件委托，简化绑定
+    // 建议卡片/人物卡片：事件委托
     chatContainer.addEventListener('click', function(e) {
-        const card = e.target.closest('.suggestion-card');
-        if (card) {
-            textInput.value = card.getAttribute('data-suggestion') || '';
+        const sugg = e.target.closest('.suggestion-card');
+        if (sugg) {
+            textInput.value = sugg.getAttribute('data-suggestion') || '';
             textInput.focus();
             autoResizeTextArea(textInput);
+            return;
+        }
+        const fig = e.target.closest('.figure-card');
+        if (fig) {
+            sendFigurePrompt({
+                name: fig.dataset.name,
+                era: fig.dataset.era,
+                focus: fig.dataset.focus
+            });
         }
     });
 
@@ -369,4 +378,19 @@ function hideTypingIndicator() {
 // 滚动到最底部
 function scrollToBottom() {
     chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// 人物实例：自动生成详细讲解
+function sendFigurePrompt({ name, era, focus }) {
+    const userIntro = `想了解${name}（${era}）：请给出适合中小学生的系统讲解。`;
+    const prompt = `请用适合中小学生的语言，按“四格卡片（生平线索—关键事件—地理关联—影响评价）”详细介绍${name}（${era}）。结合与“${focus}”相关的内容。要求：
+- 用时间线与地图方位描述关键节点与地点
+- 说明与自然地理/交通/城市发展的联系
+- 给出3条易错点纠正与2个课堂练习题（含答案要点）
+- 结尾用3句话总结人物影响`;
+    addUserMessage(userIntro);
+    showTypingIndicator();
+    callAIModel(prompt, null)
+        .then(resp => { hideTypingIndicator(); addBotMessage(resp); })
+        .catch(err => { hideTypingIndicator(); addErrorMessage(err.message || '发生错误，请重试'); });
 }
