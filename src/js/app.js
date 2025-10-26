@@ -336,17 +336,9 @@ function addBotMessage(message) {
 
 // 格式化消息（支持基本的HTML格式）
 function formatMessage(text) {
-    // 将换行符转换为<br>
-    text = text.replace(/\n/g, '<br>');
-    
-    // 将**加粗**转换为<strong>
-    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    
-    // 将*斜体*转换为<em>
-    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
-    
-    return text;
+    return marked.parse(text);
 }
+
 
 // 添加错误消息
 function addErrorMessage(message) {

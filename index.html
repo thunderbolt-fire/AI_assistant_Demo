@@ -131,9 +131,6 @@
         <!-- 聊天消息区 -->
         <div class="chat-messages" id="chat-messages"></div>
 
-        <div class="typing-indicator" id="typing-indicator" style="display: none;">
-            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        </div>
 
         <!-- 输入区 -->
         <div class="typing-indicator" id="typing-indicator" style="display: none;">
@@ -153,21 +150,7 @@
     </div>
 
     <script src="src/js/app.js"></script>
-    <script>
-        // 省份选项卡点击事件
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                const province = this.getAttribute('data-province');
-                const suggestion = `请用适合中小学生的语言，按以下结构介绍${province}：
-- 地理位置与相邻省区
-- 地形与气候要点
-- 代表性资源/产业与城市
-- 重要历史事件与文化遗产
-- 常考知识点与易错点`;
-                document.getElementById('text-input').value = suggestion;
-                document.getElementById('text-input').focus();
-            });
-        });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
 </body>
 </html>
