@@ -435,7 +435,7 @@ function sendFigurePrompt({ name, era, focus }) {
 
 
 
-// ... (在文件末尾添加以下新函数)
+
 
 // 新增：处理山河画卷生成请求
 async function generateLandscapeImage() {
