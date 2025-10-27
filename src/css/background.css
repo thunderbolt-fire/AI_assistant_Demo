@@ -136,6 +136,7 @@
     cursor: pointer;
     transition: var(--transition);
     font-weight: 600;
+    display: none;
 }
 
 .upload-btn:hover {
