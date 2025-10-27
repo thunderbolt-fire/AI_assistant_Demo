@@ -439,6 +439,9 @@ function sendFigurePrompt({ name, era, focus }) {
 
 // 新增：处理山河画卷生成请求
 async function generateLandscapeImage() {
+
+
+    console.log("正在生成山河画卷...");
     // 预设一些与主题相关的提示词
     const landscapePrompts = [
         "中国水墨画风格，描绘黄山云海与奇松怪石，意境悠远",
