@@ -1,27 +1,25 @@
 ---
 # 详细文档见https://modelscope.cn/docs/%E5%88%9B%E7%A9%BA%E9%57%B4%E5%8D%A1%E7%89%87
-domain: #领域：cv/nlp/audio/multi-modal/AutoML
-# - cv
-tags: #自定义标签
--
-datasets: #关联数据集
-  evaluation:
-  #- iic/ICDAR13_HCTR_Dataset
-  test:
-  #- iic/MTWI
-  train:
-  #- iic/SIBR
-models: #关联模型
-#- iic/ofa_ocr-recognition_general_base_zh
-
-## 启动文件(若SDK为Gradio/Streamlit，默认为app.py, 若为Static HTML, 默认为index.html)
+domain: multi-modal
+tags:
+- education
+- geography
+- history
+- chat
+datasets:
+  evaluation: []
+  test: []
+  train: []
+models:
+- Qwen/Qwen3-VL-30B-A3B-Instruct
+## 启动文件(若SDK为Gradio/Streamlit，默认为app.py, 若为Static HTML，默认为index.html)
 # deployspec:
-#   entry_file: app.py
+#   entry_file: index.html
 license: Apache License 2.0
 ---
 # 九州古今 - 中小学中国地理历史助教
 
-这是一个面向中小学的中国地理历史助教系统，基于ModelScope平台开发，使用Qwen/Qwen3-VL-30B-A3B-Instruct模型提供AI问答功能。
+《九州古今》是一个面向中小学生的中国地理与历史助教系统。基于 ModelScope 推理 API 与 Qwen3-VL 多模态模型，为地理山河、历史事件与人物学习提供“结构化讲解 + 看图训练 + 组合型知识”的互动体验。系统采用纯前端实现，开箱即用。
 
 ## 项目结构
 
@@ -32,28 +30,19 @@ license: Apache License 2.0
 └── src/
     ├── css/
     │   └── styles.css (样式文件)
+        └── background.css (重置样式)
     └── js/
         └── app.js (应用逻辑)
 ```
 
 ## 功能特性
 
-- 地理知识问答：可以询问中国各地的地理特征、气候、特产等
-- 历史文化问答：可以了解中国各地的历史故事、文化传统等
-- 图片识别问答：可以上传图片并询问与图片相关的问题
-- 响应式设计：适配桌面端和移动端
-- 多模态交互：支持纯文本和图片+文本的交互方式
-
-
-点燃对神州大地的兴趣，让孩子开始对神州大地的历史故事和山川河流有探索欲。
-
-- 山河壮阔：主要关于风景，地理的页面
-- 古今逸闻：主要关于历史，历史事件的页面，主要为奇闻轶事
-- 传奇人物：主要关于人物，人物的页面，主要为历史上的传奇人物
-
-
-- 历史上的今天：在历史上的今天页面，可以是以上三个内容的组合。
-
+- 四大主题：山河壮阔、古今逸闻、传奇人物、历史上的今天
+- 人物实例卡片：展示历史人物的生平与贡献
+- 历史上的今天：组合展示历史事件、地理知识与人物故事
+- 一键生成：快速生成 Markdown 格式的学习笔记
+- Markdown 渲染：支持用户上传 Markdown 文件并渲染为网页
+- 自动伸缩输入框：根据输入内容动态调整高度
 
 ## 快速开始
 
@@ -62,22 +51,20 @@ license: Apache License 2.0
 git clone https://www.modelscope.cn/studios/Datawhale/AI_assistant_Demo.git
 ```
 
-2. 获取ModelScope API密钥：
-   - 访问 [ModelScope官网](https://www.modelscope.cn/)
-   - 登录账号并获取API密钥
+2. 获取 ModelScope API 密钥：
+   - 访问 [ModelScope 官网](https://www.modelscope.cn/)
+   - 登录账号并获取 API 密钥
 
 3. 运行项目：
    - 打开 `index.html` 文件到浏览器中
-   - 输入获取的API密钥
-   - 开始与AI助教交互
+   - 输入获取的 API 密钥
+   - 开始与 AI 助教交互
 
-## 使用示例
+## 注意事项
 
-- "四川有什么好吃的？"
-- "为什么新疆白天那么长？"
-- "北京故宫的历史故事"
-- "长江流域的地理特征"
-- 上传图片 + "为我讲解图中的地理特征和历史发展"
+- 本地运行时，请确保浏览器允许加载本地文件。
+- 上传图片时，建议使用清晰度较高的图片以获得更好的识别效果。
+- 样式文件加载顺序：`styles.css` 应在其他自定义样式之前加载。
 
 ## 技术栈
 

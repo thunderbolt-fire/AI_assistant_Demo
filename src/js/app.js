@@ -88,7 +88,10 @@ document.addEventListener('DOMContentLoaded', function() {
             autoResizeTextArea(textInput);
         });
     }
-
+    const genLandscapeBtn = document.getElementById('generate-landscape-btn');
+    if (genLandscapeBtn) {
+        genLandscapeBtn.addEventListener('click', generateLandscapeImage);
+    }
     // 上传图片按钮点击
     uploadBtn.addEventListener('click', function() {
         fileInput.click();
@@ -314,6 +317,49 @@ async function callAIModel(text, imageFile) {
     }
 }
 
+async function generateImage(token, prompt) {
+    try {
+        // 发送请求
+        const response = await fetch("https://api-inference.modelscope.cn/v1/images/generations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+            },
+            body: JSON.stringify({
+                model: "black-forest-labs/FLUX.1-Krea-dev", // 文生图模型 ID
+                prompt: prompt // 文本提示
+            })
+        });
+
+        // 检查HTTP响应状态
+        if (!response.ok) {
+            // 尝试解析错误信息
+            const errorBody = await response.text();
+            throw new Error(`HTTP 错误! 状态: ${response.status}. 详情: ${errorBody}`);
+        }
+
+        const result = await response.json();
+
+        // 根据新的成功响应格式检查并提取图片URL
+        if (result.images && Array.isArray(result.images) && result.images.length > 0 && result.images[0].url) {
+            return result.images[0].url; // 返回生成的图片URL
+        } else {
+            // 如果响应结构不符合预期，或者API返回了其他错误信息
+            // ModelScope的错误响应通常在 'message' 字段中
+            const errorMessage = result.message || 'API返回了无效的数据格式或未包含图片URL';
+            throw new Error(errorMessage);
+        }
+
+    } catch (error) {
+        // 捕获所有异常并抛出一个统一格式的错误
+        throw new Error(`图片生成失败: ${error.message}`);
+    }
+}
+
+  
+
+
 // 添加用户消息
 function addUserMessage(message) {
     const messageDiv = document.createElement('div');
@@ -385,4 +431,62 @@ function sendFigurePrompt({ name, era, focus }) {
     callAIModel(prompt, null)
         .then(resp => { hideTypingIndicator(); addBotMessage(resp); })
         .catch(err => { hideTypingIndicator(); addErrorMessage(err.message || '发生错误，请重试'); });
+}
+
+
+
+// ... (在文件末尾添加以下新函数)
+
+// 新增：处理山河画卷生成请求
+async function generateLandscapeImage() {
+    // 预设一些与主题相关的提示词
+    const landscapePrompts = [
+        "中国水墨画风格，描绘黄山云海与奇松怪石，意境悠远",
+        "壮丽的长江三峡，悬崖峭壁，江水奔腾，有孤帆远影",
+        "桂林山水，漓江之上竹筏漂流，远处是典型的喀斯特地貌山峰，烟雨朦胧",
+        "雪后的故宫角楼，红墙金瓦覆盖着白雪，古朴而静谧，体现中国古典建筑之美",
+        "张掖丹霞地貌，色彩斑斓的山峦在夕阳下更加绚丽，光影效果突出",
+        "一望无际的内蒙古呼伦贝尔大草原，蓝天白云，牧民和羊群点缀其间"
+    ];
+
+    // 随机选择一个提示词
+    const prompt = landscapePrompts[Math.floor(Math.random() * landscapePrompts.length)];
+
+    // 在聊天窗口显示用户的操作意图
+    addUserMessage(`正在为您生成画卷：“${prompt}”`);
+    showTypingIndicator();
+
+    try {
+        const imageUrl = await generateImage(apiKey, prompt);
+        hideTypingIndicator();
+        // 使用新函数来添加图片消息
+        addBotImageMessage(imageUrl, prompt);
+    } catch (error) {
+        hideTypingIndicator();
+        addErrorMessage(error.message || '图片生成失败，请重试');
+    }
+}
+
+// 新增：添加包含图片和描述的机器人消息
+function addBotImageMessage(imageUrl, caption) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message bot-message';
+
+    // 创建图片元素
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = caption;
+    img.style.maxWidth = '100%';
+    img.style.borderRadius = '8px';
+    img.style.marginTop = '8px';
+
+    // 创建描述文本
+    const p = document.createElement('p');
+    p.textContent = `为您生成的画卷：“${caption}”`;
+
+    messageDiv.appendChild(p);
+    messageDiv.appendChild(img);
+
+    chatMessages.appendChild(messageDiv);
+    scrollToBottom();
 }
